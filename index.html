@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Password Hash Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1f2933, #020617);
+      color: #e5e7eb;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.96);
+      padding: 24px 22px 20px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background-color: #020617;
+      color: #e5e7eb;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="password"]:focus,
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      transition: transform 0.1s ease, box-shadow 0.1s ease,
+        filter 0.1s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 22px rgba(34, 197, 94, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: #020617;
+      border: 1px dashed #4b5563;
+      font-size: 0.9rem;
+      word-break: break-all;
+      display: none;
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-family: "Consolas", "Fira Code", monospace;
+      font-size: 1rem;
+      color: #bfdbfe;
+    }
+
+    .warning {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: #facc15;
+      line-height: 1.35;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <div class="title">Password Hash Demo</div>
+      <div class="subtitle">Educational layered hash (JavaScript version).</div>
+    </div>
+
+    <label for="password">Password to hash</label>
+    <input type="password" id="password" placeholder="Type a test password..." />
+
+    <label class="toggle">
+      <input type="checkbox" id="showPassword" />
+      Show password
+    </label>
+
+    <button class="btn" id="hashButton">Hash Password</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label">Hashed value</div>
+      <div class="result-value" id="hashOutput">—</div>
+    </div>
+
+    <p class="warning">
+      ⚠ Educational only. Do <strong>not</strong> enter real passwords.
+    </p>
+  </div>
+
+  <script>
+    function layeredPasswordHash(password) {
+      const n = password.length;
+
+      const P1 = 131;
+      const M1 = 1000000007;
+      const M2 = 1000000009;
+      const M3 = 1000000021;
+
+      let s1 = 0;
+      let s2 = 1;
+      let r1 = 0;
+
+      // Forward pass
+      for (let i = 0; i < n; i++) {
+        const idx = i + 1;
+        const code = password.charCodeAt(i);
+
+        const term1 = code + idx * n;
+        s1 = (s1 + term1 * term1) % M1;
+
+        const term2 = P1 + code + idx * n;
+        s2 = (s2 * term2) % M2;
+      }
+
+      // Backward pass
+      for (let j = 0; j < n; j++) {
+        const revPos = j + 1;
+        const code = password.charCodeAt(n - 1 - j);
+
+        const term3 = code * revPos + n;
+        r1 = (r1 + term3 * term3 * term3) % M3;
+      }
+
+      const part1 = (s1 + r1 + n * n) % 10000;
+      const part2 = (s2 + s1 * n + r1) % 10000;
+      const part3 = (s2 + r1 * n + s1) % 10000;
+
+      return (
+        String(part1).padStart(4, "0") +
+        "-" +
+        String(part2).padStart(4, "0") +
+        "-" +
+        String(part3).padStart(4, "0")
+      );
+    }
+
+    document.getElementById("hashButton").addEventListener("click", () => {
+      const pw = document.getElementById("password").value;
+      const hash = layeredPasswordHash(pw);
+
+      document.getElementById("hashOutput").textContent = hash;
+      document.getElementById("resultBox").style.display = "block";
+    });
+
+    document.getElementById("showPassword").addEventListener("change", (e) => {
+      document.getElementById("password").type = e.target.checked ? "text" : "password";
+    });
+  </script>
+</body>
+</html>
